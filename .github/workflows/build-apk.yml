@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -35,6 +35,14 @@ jobs:
         with:
           name: GuiaFinanceiro-apk
           path: GuiaFinanceiro.apk
+      - name: Publicar APK para download direto
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: Guia Financeiro - versão ${{ github.run_number }}
+          body: Baixe o arquivo GuiaFinanceiro.apk abaixo e instale no celular.
+          files: GuiaFinanceiro.apk
+          make_latest: true
 
   painel:
     name: Painel web (GitHub Pages)
