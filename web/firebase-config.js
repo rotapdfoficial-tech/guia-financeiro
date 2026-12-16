@@ -8,3 +8,5 @@ window.FIREBASE_CONFIG = {
   messagingSenderId: "4667802051",
   appId: "1:4667802051:web:83e505b8ea178f07e0bd76"
 };
+// Dono do sistema (administrador principal; não pode ser bloqueado)
+window.APP_OWNERS = ["berold23@gmail.com"];
