@@ -1,0 +1,4 @@
+web/vendor/
+build/
+.gradle/
+local.properties
