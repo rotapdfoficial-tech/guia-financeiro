@@ -341,17 +341,49 @@ function boot(){
   firebase.initializeApp(C);auth=firebase.auth();const fs=firebase.firestore();
   fs.enablePersistence({synchronizeTabs:true}).catch(()=>{});
   auth.onAuthStateChanged(u=>{
-    if(unsub){unsub();unsub=null}colRef=null;
+    if(unsub){unsub();unsub=null}if(gUnsub){gUnsub();gUnsub=null}colRef=null;gateScreen(null);
     if(!u){ready=false;items=new Map();$('login').hidden=false;document.body.classList.add('locked');$('acct').hidden=true;status('');return}
     $('login').hidden=true;document.body.classList.remove('locked');$('acct').hidden=false;$('who').textContent=u.email;$('lPass').value='';status('Sincronizando…');
-    colRef=fs.collection('users').doc(u.uid).collection('items');
+    gate(fs,u,()=>{colRef=fs.collection('users').doc(u.uid).collection('items');
     unsub=colRef.onSnapshot({includeMetadataChanges:true},snap=>{
       items=new Map(snap.docs.map(d=>[d.id,{...d.data(),id:d.id}]));ready=true;
       const md=snap.metadata;
       if(md.fromCache)status('● Offline · salvo no aparelho','off');else if(md.hasPendingWrites)status('● Enviando…','');else status('● Sincronizado','ok');
       render();checkLegacy();
-    },e=>status('● Erro ao sincronizar ('+e.code+')','off'));
+    },e=>status('● Erro ao sincronizar ('+e.code+')','off'));});
   });
+}
+// ---------- controle de acesso ----------
+let gUnsub=null;
+const OWNERS=(window.APP_OWNERS||[]).map(e=>String(e).toLowerCase());
+function gateScreen(kind,msg){let g=$('gate');
+  if(!kind){if(g)g.hidden=true;return}
+  if(!g){g=document.createElement('div');g.id='gate';document.body.appendChild(g)}
+  g.hidden=false;document.body.classList.add('locked');
+  const T={pending:['Aguardando aprovação','Seu cadastro foi recebido. Assim que um administrador aprovar, o app libera sozinho — pode deixar esta tela aberta.'],blocked:['Acesso bloqueado','Seu acesso a este sistema foi bloqueado por um administrador. Se achar que é um engano, fale com o responsável.'],error:['Não foi possível verificar seu acesso','Confira sua conexão com a internet e tente novamente.']}[kind];
+  g.innerHTML='<div class="in"><span class="tab-red">R$</span><h1>'+esc(T[0])+'</h1><p>'+esc(msg||T[1])+'</p><p class="note">Conta: '+esc(auth&&auth.currentUser?auth.currentUser.email:'')+'</p><button class="btn sec" id="gateOut">Sair da conta</button></div>';
+  $('gateOut').onclick=()=>auth.signOut()}
+function addAdminLink(){if($('admLink'))return;const a=document.createElement('a');a.id='admLink';a.href='admin.html';a.textContent='Administração';
+  a.style.setProperty('--ic',"url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z'/%3E%3Cpath d='M9 12l2 2 4-4'/%3E%3C/svg%3E\")");
+  document.querySelector('nav.tabs').appendChild(a)}
+async function gate(fs,u,start){
+  const em=(u.email||'').toLowerCase();let admin=OWNERS.includes(em);
+  if(!admin){try{admin=(await fs.collection('admins').doc(u.uid).get()).exists}catch{}}
+  if(admin)addAdminLink();
+  const ref=fs.collection('access').doc(u.uid);let msg='';
+  try{const s=await ref.get();
+    if(!s.exists){let st=admin?'approved':'pending';
+      if(st==='pending'){try{if((await fs.collection('invites').doc(em).get()).exists)st='approved'}catch{}}
+      if(st==='pending'){try{const c=await fs.collection('config').doc('app').get();if(c.exists&&c.data().autoApprove)st='approved'}catch{}}
+      await ref.set({email:em,name:u.displayName||'',status:st,createdAt:Date.now(),lastSeen:Date.now()})
+    }else ref.update({lastSeen:Date.now()}).catch(()=>{});
+  }catch(e){if(!admin){status('');gateScreen('error');return}}
+  try{const c=await fs.collection('config').doc('app').get();msg=c.exists?(c.data().pendingMessage||''):''}catch{}
+  let running=false;
+  gUnsub=ref.onSnapshot(s=>{const st=admin?'approved':(s.exists?s.data().status:'pending');
+    if(st==='approved'){gateScreen(null);document.body.classList.remove('locked');if(!running){running=true;start()}}
+    else{if(unsub){unsub();unsub=null}colRef=null;running=false;ready=false;items=new Map();status('');gateScreen(st==='blocked'?'blocked':'pending',st==='blocked'?'':msg)}
+  },()=>{if(admin){if(!running){running=true;start()}}else{status('');gateScreen('error')}});
 }
 function useLocal(msg){if(ready)return;ready=true;items=new Map(lsLoad().map(o=>[o.id,o]));status(msg,'off');render()}
 function checkLegacy(){let sent=null;try{sent=localStorage.getItem(LS+'.sent')}catch{}const n=lsLoad().length;$('legacy').hidden=!n||!!sent;$('legacyN').textContent=n}
