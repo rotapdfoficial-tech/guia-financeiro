@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Administração · Guia financeiro</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css">
+<style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.15}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header.top{position:sticky;top:0;z-index:20}
+.bar{display:flex;align-items:center;flex-wrap:wrap}
+.tab-red{font-weight:700}
+nav.tabs{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+nav.tabs a{text-decoration:none;display:flex;align-items:center;min-height:42px}
+nav.tabs a[href="#usuarios"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='9' cy='8' r='4'/%3E%3Cpath d='M2 21c0-4 3-6 7-6s7 2 7 6'/%3E%3Cpath d='M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-5.6'/%3E%3C/svg%3E")}
+nav.tabs a[href="#convites"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='M3 7l9 6 9-6'/%3E%3C/svg%3E")}
+nav.tabs a[href="#config"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0'/%3E%3Ccircle cx='16' cy='6' r='2'/%3E%3Ccircle cx='10' cy='12' r='2'/%3E%3Ccircle cx='18' cy='18' r='2'/%3E%3C/svg%3E")}
+nav.tabs a[href="#atividades"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E")}
+nav.tabs a[href="index.html"]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 18l-6-6 6-6'/%3E%3C/svg%3E")}
+.badge{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;color:#fff}
+.btn{border:0;color:#fff;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.ok{background:var(--sl)}.btn.no{background:var(--red)}
+.mini{border:1px solid var(--rule);padding:0 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.mini.ok{color:var(--sl)}.mini.no{color:var(--red)}
+.note{color:var(--mut)}
+section.view{display:none}section.view.on{display:block}
+.head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.head h1{font-size:26px}
+.head p{margin:4px 0 0;color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:20px}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);box-shadow:var(--sh);padding:14px 16px}
+.kpi span{display:block;font-size:12px;color:var(--mut);font-weight:500}
+.kpi b{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;margin-top:4px}
+.card{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);box-shadow:var(--sh)}
+.card > h2{font-size:15px;font-weight:600;padding:16px 20px;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.card + .card{margin-top:20px}
+.pad{padding:16px 20px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;padding:14px 20px;border-bottom:1px solid var(--rule)}
+.tools input,.tools select,.fld input,.fld textarea{min-height:42px;border:1px solid var(--rule);border-radius:10px;background:var(--card);padding:0 12px;font-size:15px}
+.tools input{flex:1 1 16em}
+.fld{display:grid;gap:6px;font-size:13px;font-weight:500;color:var(--mut);margin-bottom:14px}
+.fld textarea{padding:10px 12px;min-height:90px;resize:vertical;color:var(--ink)}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:12px;font-weight:600;color:var(--mut);background:var(--pan);padding:11px 14px;border-bottom:1px solid var(--rule)}
+td{padding:12px 14px;border-bottom:1px solid var(--rule);vertical-align:middle;font-size:14px}
+tbody tr:last-child td{border-bottom:0}
+td.acts{text-align:right;white-space:nowrap}
+td.acts .mini{min-height:34px;font-size:12.5px;margin-left:4px}
+.who b{display:block;font-weight:600}
+.who small{color:var(--mut);font-size:12.5px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.st-approved{color:var(--sl);background:color-mix(in srgb,var(--sl) 12%,transparent)}
+.st-pending{color:var(--amb);background:color-mix(in srgb,var(--amb) 14%,transparent)}
+.st-blocked{color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
+.role{font-size:12px;font-weight:600;color:var(--mut)}
+.role.owner{color:var(--pri)}.role.admin{color:var(--pri)}
+.pend{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--rule);flex-wrap:wrap}
+.pend:last-child{border-bottom:0}
+.pend .who{flex:1 1 14em}
+.empty{padding:22px 20px;color:var(--mut)}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid var(--rule);border-radius:12px;margin-bottom:10px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--pri);background:color-mix(in srgb,var(--pri) 6%,transparent)}
+.opt input{margin-top:3px;width:18px;height:18px}
+.opt b{display:block}.opt span{color:var(--mut);font-size:13.5px}
+.log{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:12px 20px;border-bottom:1px solid var(--rule);font-size:14px}
+.log:last-child{border-bottom:0}
+.log time{color:var(--mut);font-size:13px}
+@media(max-width:700px){
+  .stack thead{display:none}.stack tr{display:grid;padding:12px 14px;border-bottom:1px solid var(--rule)}
+  .stack td{border:0;padding:3px 0}.stack td.acts{text-align:left;padding-top:8px}.stack td.acts .mini{margin:0 4px 4px 0}
+  .log{grid-template-columns:minmax(0,1fr)}
+}
+#screen{position:fixed;inset:0;z-index:100;background:var(--bg);overflow:auto}
+#screen .in{max-width:420px;margin:9vh auto 40px;padding:36px 32px;background:var(--card);border:1px solid var(--rule);border-radius:20px;box-shadow:0 20px 50px rgba(15,23,42,.12)}
+#screen h1{font-size:24px;margin:16px 0 6px}
+#screen p{color:var(--mut);margin:0 0 18px}
+#screen form{display:grid;gap:12px}
+#screen .fld{margin:0}
+dialog{border:1px solid var(--rule);border-radius:18px;background:var(--card);color:var(--ink);padding:24px;width:min(440px,92vw)}
+dialog::backdrop{background:rgba(10,16,28,.5)}
+dialog h2{font-size:19px;margin-bottom:8px}
+dialog p{color:var(--mut);margin:0 0 18px}
+.dacts{display:flex;justify-content:flex-end;gap:10px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:none;z-index:200;font-size:14px}
+html .alert{margin-bottom:16px}
+</style>
+</head>
+<body>
+<div id="screen"><div class="in"><span class="tab-red">R$</span><h1>Carregando…</h1></div></div>
+
+<header class="top"><div class="wrap bar">
+  <span class="tab-red">R$</span><span class="brand">Administração</span><span id="sync" class="sync"></span>
+  <nav class="tabs" aria-label="Seções">
+    <a href="#usuarios">Usuários<span id="badge" class="badge" hidden></span></a><a href="#convites">Convites</a><a href="#config">Configurações</a><a href="#atividades">Atividades</a><a href="index.html">Voltar ao app</a>
+  </nav>
+</div></header>
+
+<main class="wrap">
+<section class="view" id="v-usuarios" style="padding:28px 0 56px">
+  <div class="head"><div><h1>Usuários</h1><p>Quem pode entrar no Guia financeiro. Bloquear corta o acesso na hora, inclusive em aparelhos já conectados.</p></div></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="card" id="pendCard" hidden><h2><span>Aguardando aprovação</span><button class="mini ok" id="approveAll">Aprovar todos</button></h2><div id="pendList"></div></div>
+  <div class="card">
+    <h2>Todas as contas</h2>
+    <div class="tools"><input id="q" type="search" placeholder="Buscar por e-mail" aria-label="Buscar"><select id="fst" aria-label="Situação"><option value="">Todas as situações</option><option value="approved">Aprovados</option><option value="pending">Pendentes</option><option value="blocked">Bloqueados</option></select></div>
+    <div style="overflow-x:auto"><table class="stack"><thead><tr><th>Conta</th><th>Situação</th><th>Função</th><th>Cadastro</th><th>Último acesso</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+</section>
+
+<section class="view" id="v-convites" style="padding:28px 0 56px">
+  <div class="head"><div><h1>Convites</h1><p>E-mails convidados entram já aprovados, sem esperar. Se a pessoa já se cadastrou e está pendente, o convite aprova na hora.</p></div></div>
+  <div class="card"><h2>Convidar pessoas</h2><div class="pad">
+    <label class="fld">E-mails (um por linha ou separados por vírgula)<textarea id="invEmails" placeholder="nome@exemplo.com"></textarea></label>
+    <button class="btn" id="invSend">Enviar convites</button> <span class="note" id="invMsg"></span>
+    <p class="note" style="margin:12px 0 0">O app não envia e-mail: avise a pessoa e passe o link do app. Ela cria a conta com o mesmo e-mail convidado.</p>
+  </div></div>
+  <div class="card"><h2>Convites ativos</h2><div id="invList"></div></div>
+</section>
+
+<section class="view" id="v-config" style="padding:28px 0 56px">
+  <div class="head"><div><h1>Configurações</h1><p>Regras para novos cadastros.</p></div></div>
+  <div class="card"><h2>Novos cadastros</h2><div class="pad">
+    <label class="opt"><input type="radio" name="mode" value="manual"><div><b>Precisam de aprovação</b><span>Quem criar conta fica aguardando até um administrador aprovar (exceto convidados). Recomendado.</span></div></label>
+    <label class="opt"><input type="radio" name="mode" value="auto"><div><b>Aprovados automaticamente</b><span>Qualquer pessoa que criar conta já pode usar o app. Você ainda pode bloquear depois.</span></div></label>
+    <label class="fld" style="margin-top:8px">Mensagem para quem está aguardando aprovação<textarea id="pendMsg" placeholder="Ex.: Seu cadastro será liberado em até 24 horas."></textarea></label>
+    <button class="btn" id="cfgSave">Salvar configurações</button> <span class="note" id="cfgMsg"></span>
+  </div></div>
+  <div class="card"><h2>Administradores</h2><div id="admList"></div>
+    <p class="note pad" style="margin:0;border-top:1px solid var(--rule)" id="admNote"></p></div>
+</section>
+
+<section class="view" id="v-atividades" style="padding:28px 0 56px">
+  <div class="head"><div><h1>Atividades</h1><p>Últimas 100 ações feitas neste painel.</p></div></div>
+  <div class="card"><div id="logList"></div></div>
+</section>
+</main>
+
+<dialog id="dlg"><h2 id="dlgT"></h2><p id="dlgP"></p><div class="dacts"><button class="btn sec" id="dlgNo">Cancelar</button><button class="btn" id="dlgYes">Confirmar</button></div></dialog>
+<div id="toast" role="status"></div>
+
+<script src="vendor/firebase-app-compat.js"></script>
+<script src="vendor/firebase-auth-compat.js"></script>
+<script src="vendor/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const OWNERS=(window.APP_OWNERS||[]).map(e=>String(e).toLowerCase());
+const ST={approved:'Aprovado',pending:'Pendente',blocked:'Bloqueado'};
+const fmt=t=>t?new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+const ago=t=>{if(!t)return'nunca';const s=(Date.now()-t)/1000;if(s<90)return'agora';if(s<3600)return Math.floor(s/60)+' min atrás';if(s<86400)return Math.floor(s/3600)+' h atrás';const d=Math.floor(s/86400);return d===1?'ontem':d+' dias atrás'};
+let me=null,iAmOwner=false,users=[],admins=new Set(),invites=[],cfg={},logs=[],subs=[];
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3500)}
+function confirmBox(title,text,yes,danger){return new Promise(r=>{$('dlgT').textContent=title;$('dlgP').textContent=text;$('dlgYes').textContent=yes||'Confirmar';$('dlgYes').className='btn'+(danger?' no':'');const d=$('dlg');d.showModal();$('dlgYes').onclick=()=>{d.close();r(true)};$('dlgNo').onclick=()=>{d.close();r(false)}})}
+function screen(kind,extra){const s=$('screen');if(!kind){s.hidden=true;return}s.hidden=false;
+  if(kind==='login'){s.innerHTML='<div class="in"><span class="tab-red">R$</span><h1>Administração</h1><p>Entre com a conta de administrador do Guia financeiro.</p><form id="fl"><label class="fld">E-mail<input id="le" type="email" autocomplete="email" required></label><label class="fld">Senha<input id="lp" type="password" autocomplete="current-password" required></label><button class="btn">Entrar</button><p class="dn" id="lm" style="margin:0;color:var(--red)"></p></form></div>';
+    $('fl').onsubmit=e=>{e.preventDefault();auth.signInWithEmailAndPassword($('le').value.trim(),$('lp').value).catch(err=>{$('lm').textContent=/credential|password|user-not-found/.test(err.code)?'E-mail ou senha incorretos.':'Erro: '+err.code})};return}
+  const T={denied:['Sem permissão','Esta conta não é administradora. Peça ao dono do sistema para dar acesso de administrador.'],config:['Firebase não configurado','Edite o arquivo firebase-config.js.'],error:['Não foi possível carregar','Confira sua conexão e tente de novo.']}[kind];
+  s.innerHTML='<div class="in"><span class="tab-red">R$</span><h1>'+esc(T[0])+'</h1><p>'+esc(T[1])+'</p>'+(extra?'<p class="note">Conta: '+esc(extra)+'</p>':'')+'<div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn sec" href="index.html" style="text-decoration:none">Voltar ao app</a>'+(extra?'<button class="btn" id="so">Trocar de conta</button>':'')+'</div></div>';
+  if(extra)$('so').onclick=()=>auth.signOut()}
+
+const C=window.FIREBASE_CONFIG||{};
+if(!window.firebase||!C.apiKey){screen('config')}else{
+firebase.initializeApp(C);var auth=firebase.auth(),db=firebase.firestore();
+auth.onAuthStateChanged(async u=>{
+  subs.forEach(f=>f());subs=[];
+  if(!u){screen('login');return}
+  me=u;const em=(u.email||'').toLowerCase();iAmOwner=OWNERS.includes(em);
+  let adm=iAmOwner;if(!adm){try{adm=(await db.collection('admins').doc(u.uid).get()).exists}catch{}}
+  if(!adm){screen('denied',u.email);return}
+  screen(null);$('sync').textContent='● '+u.email;$('sync').className='sync ok';
+  const on=(q,f)=>subs.push(q.onSnapshot(f,e=>toast('Erro ao carregar: '+e.code)));
+  on(db.collection('access'),s=>{users=s.docs.map(d=>({uid:d.id,...d.data()}));render()});
+  on(db.collection('admins'),s=>{admins=new Set(s.docs.map(d=>d.id));render()});
+  on(db.collection('invites'),s=>{invites=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.at||0)-(a.at||0));render()});
+  on(db.collection('config').doc('app'),s=>{cfg=s.exists?s.data():{};fillCfg()});
+  on(db.collection('logs').orderBy('at','desc').limit(100),s=>{logs=s.docs.map(d=>d.data());renderLogs()});
+});
+}
+
+function role(u){if(OWNERS.includes((u.email||'').toLowerCase()))return['owner','Dono'];if(admins.has(u.uid))return['admin','Administrador'];return['','Usuário']}
+function log(action,target){return db.collection('logs').add({at:Date.now(),by:me.email,action,target:target||''}).catch(()=>{})}
+async function setStatus(u,st){try{await db.collection('access').doc(u.uid).update({status:st,updatedAt:Date.now(),updatedBy:me.email});log({approved:'Aprovou',blocked:'Bloqueou',pending:'Voltou para pendente'}[st],u.email);toast(u.email+': '+ST[st].toLowerCase())}catch(e){toast('Não foi possível alterar ('+e.code+')')}}
+
+function render(){
+  const n=k=>users.filter(u=>u.status===k).length;
+  $('kpis').innerHTML=[['Contas',users.length],['Aprovadas',n('approved')],['Pendentes',n('pending')],['Bloqueadas',n('blocked')],['Convites ativos',invites.length]].map(([l,v])=>'<div class="kpi"><span>'+l+'</span><b>'+v+'</b></div>').join('');
+  const pend=users.filter(u=>u.status==='pending').sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+  $('badge').textContent=pend.length;$('badge').hidden=!pend.length;
+  $('pendCard').hidden=!pend.length;
+  $('pendList').innerHTML=pend.map(u=>'<div class="pend"><div class="who"><b>'+esc(u.email)+'</b><small>Cadastrou-se '+esc(ago(u.createdAt))+'</small></div><button class="mini ok" data-act="approved" data-uid="'+esc(u.uid)+'">Aprovar</button><button class="mini no" data-act="blocked" data-uid="'+esc(u.uid)+'">Recusar</button></div>').join('');
+  const q=$('q').value.trim().toLowerCase(),f=$('fst').value;
+  const list=users.filter(u=>(!q||(u.email||'').includes(q))&&(!f||u.status===f)).sort((a,b)=>({pending:0,approved:1,blocked:2}[a.status]-{pending:0,approved:1,blocked:2}[b.status])||(b.lastSeen||0)-(a.lastSeen||0));
+  $('rows').innerHTML=list.length?list.map(u=>{const[rc,rl]=role(u),self=u.uid===me.uid,owner=rc==='owner';let a='';
+    if(!owner&&!self){
+      if(u.status!=='approved')a+='<button class="mini ok" data-act="approved" data-uid="'+esc(u.uid)+'">'+(u.status==='blocked'?'Desbloquear':'Aprovar')+'</button>';
+      if(u.status!=='blocked')a+='<button class="mini no" data-act="blocked" data-uid="'+esc(u.uid)+'">Bloquear</button>';
+      if(iAmOwner&&u.status==='approved')a+=rc==='admin'?'<button class="mini" data-act="unadmin" data-uid="'+esc(u.uid)+'">Remover admin</button>':'<button class="mini" data-act="admin" data-uid="'+esc(u.uid)+'">Tornar admin</button>';
+      a+='<button class="mini" data-act="remove" data-uid="'+esc(u.uid)+'" title="Apaga o registro de acesso; a conta volta a passar pela aprovação">Remover</button>';
+    }else a='<span class="note">'+(self?'Você':'Protegido')+'</span>';
+    return'<tr><td data-l="Conta" class="who"><b>'+esc(u.email)+'</b><small>'+esc(u.name||'')+'</small></td><td><span class="pill st-'+esc(u.status)+'">'+esc(ST[u.status]||u.status)+'</span></td><td><span class="role '+rc+'">'+rl+'</span></td><td class="note">'+esc(fmt(u.createdAt))+'</td><td class="note" title="'+esc(fmt(u.lastSeen))+'">'+esc(ago(u.lastSeen))+'</td><td class="acts">'+a+'</td></tr>'}).join(''):'<tr><td colspan="6" class="empty">Nenhuma conta encontrada.</td></tr>';
+  const reg=new Set(users.map(u=>(u.email||'').toLowerCase()));
+  $('invList').innerHTML=invites.length?invites.map(i=>'<div class="pend"><div class="who"><b>'+esc(i.id)+'</b><small>Convidado por '+esc(i.by||'—')+' · '+esc(ago(i.at))+(reg.has(i.id)?' · já tem conta':' · ainda não criou conta')+'</small></div><button class="mini no" data-inv="'+esc(i.id)+'">Cancelar convite</button></div>').join(''):'<p class="empty">Nenhum convite ativo.</p>';
+  const adms=users.filter(u=>role(u)[0]);
+  $('admList').innerHTML=(adms.length?adms:[]).map(u=>'<div class="pend"><div class="who"><b>'+esc(u.email)+'</b><small>'+role(u)[1]+'</small></div></div>').join('')+OWNERS.filter(e=>!users.some(u=>(u.email||'').toLowerCase()===e)).map(e=>'<div class="pend"><div class="who"><b>'+esc(e)+'</b><small>Dono</small></div></div>').join('');
+  $('admNote').textContent=iAmOwner?'Para nomear um administrador, use “Tornar admin” na lista de usuários. Administradores aprovam, bloqueiam e convidam; só o dono nomeia administradores.':'Somente o dono do sistema pode nomear ou remover administradores.';
+}
+function renderLogs(){
+  $('logList').innerHTML=logs.length?logs.map(l=>'<div class="log"><time>'+esc(fmt(l.at))+'</time><div><b>'+esc(l.by)+'</b> · '+esc(l.action)+(l.target?' <span class="note">'+esc(l.target)+'</span>':'')+'</div></div>').join(''):'<p class="empty">Nenhuma atividade registrada ainda.</p>';
+}
+function fillCfg(){const m=cfg.autoApprove?'auto':'manual';document.querySelectorAll('input[name=mode]').forEach(r=>r.checked=r.value===m);if(document.activeElement!==$('pendMsg'))$('pendMsg').value=cfg.pendingMessage||''}
+
+document.addEventListener('click',async e=>{const b=e.target.closest('button[data-act],button[data-inv]');if(!b)return;
+  if(b.dataset.inv){const id=b.dataset.inv;if(await confirmBox('Cancelar convite','O convite para '+id+' será removido. Se a pessoa ainda não criou conta, ela vai precisar de aprovação.','Cancelar convite',true)){await db.collection('invites').doc(id).delete().catch(()=>toast('Erro ao cancelar'));log('Cancelou convite',id)}return}
+  const u=users.find(x=>x.uid===b.dataset.uid);if(!u)return;const act=b.dataset.act;
+  if(act==='approved')return setStatus(u,'approved');
+  if(act==='blocked'){if(await confirmBox('Bloquear '+u.email+'?','A pessoa perde o acesso na hora, em todos os aparelhos. Os dados dela continuam guardados e voltam se você desbloquear.','Bloquear',true))setStatus(u,'blocked');return}
+  if(act==='remove'){if(await confirmBox('Remover '+u.email+'?','Apaga o registro de acesso desta conta. No próximo login ela passa de novo pela aprovação (ou entra direto se tiver convite). Os dados financeiros dela não são apagados.','Remover',true)){try{await db.collection('access').doc(u.uid).delete();if(admins.has(u.uid))await db.collection('admins').doc(u.uid).delete();log('Removeu acesso',u.email);toast('Acesso removido')}catch(err){toast('Erro ('+err.code+')')}}return}
+  if(act==='admin'){if(await confirmBox('Tornar '+u.email+' administrador?','Administradores podem aprovar, bloquear e convidar pessoas.','Tornar admin')){try{await db.collection('admins').doc(u.uid).set({email:u.email,at:Date.now(),by:me.email});log('Tornou administrador',u.email);toast('Agora é administrador')}catch(err){toast('Erro ('+err.code+')')}}return}
+  if(act==='unadmin'){if(await confirmBox('Remover administrador?',u.email+' volta a ser um usuário comum.','Remover admin',true)){try{await db.collection('admins').doc(u.uid).delete();log('Removeu administrador',u.email)}catch(err){toast('Erro ('+err.code+')')}}return}
+});
+$('approveAll').onclick=async()=>{const p=users.filter(u=>u.status==='pending');if(!p.length)return;if(await confirmBox('Aprovar todos?',p.length+' conta(s) pendente(s) serão liberadas.','Aprovar todos'))for(const u of p)await setStatus(u,'approved')};
+$('q').addEventListener('input',render);$('fst').addEventListener('input',render);
+$('invSend').onclick=async()=>{const list=[...new Set($('invEmails').value.toLowerCase().split(/[\s,;]+/).map(s=>s.trim()).filter(Boolean))];const bad=list.filter(e=>!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e));
+  if(!list.length){$('invMsg').textContent='Digite pelo menos um e-mail.';return}if(bad.length){$('invMsg').textContent='E-mail inválido: '+bad.join(', ');return}
+  let ok=0;for(const em of list){try{await db.collection('invites').doc(em).set({email:em,by:me.email,at:Date.now()});ok++;log('Convidou',em);const u=users.find(x=>(x.email||'').toLowerCase()===em&&x.status==='pending');if(u)await setStatus(u,'approved')}catch(e){}}
+  $('invEmails').value='';$('invMsg').textContent=ok+' convite(s) registrado(s).'};
+$('cfgSave').onclick=async()=>{const auto=document.querySelector('input[name=mode]:checked')?.value==='auto';try{await db.collection('config').doc('app').set({autoApprove:auto,pendingMessage:$('pendMsg').value.trim(),updatedAt:Date.now(),updatedBy:me.email},{merge:true});log('Alterou configurações',auto?'cadastros aprovados automaticamente':'cadastros precisam de aprovação');$('cfgMsg').textContent='Salvo.';toast('Configurações salvas')}catch(e){$('cfgMsg').textContent='Erro ('+e.code+')'}};
+
+const VIEWS=['usuarios','convites','config','atividades'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'usuarios';VIEWS.forEach(x=>$('v-'+x).classList.toggle('on',x===v));document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')})}
+addEventListener('hashchange',route);route();
+setInterval(()=>{if(users.length)render()},60000);
+}
+</script>
+</body>
+</html>
