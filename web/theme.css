@@ -153,3 +153,6 @@ html #chart text{fill:var(--mut)}
 
 /* contas fixas mais compactas no celular */
 @media(max-width:600px){html #fixlist .row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px}html #fixlist .row .grow{grid-column:1/-1}html #fixlist .row .amt{grid-column:1;grid-row:2;align-self:center}}
+
+/* elementos ocultos continuam ocultos */
+html [hidden]{display:none!important}
